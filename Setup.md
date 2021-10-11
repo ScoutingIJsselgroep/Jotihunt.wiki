@@ -1,44 +1,4 @@
-# Traefik
-
-```sh
-sudo apt-get install -y apache2-utils
-```
-
-Create a file `traefik.toml`:
-
-```toml
-[entryPoints]
-  [entryPoints.web]
-    address = ":80"
-    [entryPoints.web.http.redirections.entryPoint]
-      to = "websecure"
-      scheme = "https"
-  [entryPoints.websecure]
-    address = ":443"
-
-[api]
-  dashboard = true
-[certificatesResolvers.lets-encrypt.acme]
-  email = "tristan@scouting-ijsselgroep.nl"
-  storage = "acme.json"
-  [certificatesResolvers.lets-encrypt.acme.tlsChallenge]
-
-[providers.docker]
-  watch = true
-  network = "web"
-
-```
-
-Create an `acme.json` file:
-```sh
-touch acme.json
-chmod 600 acme.json
-```
-
-
-
-
-# Jotihunt app
+# Jotihunt website
 
 Create a file for Docker compose, using the following configuration: 
 ```yaml
@@ -72,6 +32,8 @@ services:
     image:  tristandb/jotihunt:production
     container_name: jotihunt
     restart: always
+    volumes:
+      - ${PWD}/${KML_FILENAME}:/reactapp/${KML_FILENAME}
     environment:
       - DATABASE_URL=mysql://root:random-password@mysql/jotihunt
       - RUN_COUNTER=9
@@ -143,7 +105,7 @@ services:
       - "--certificatesresolvers.myresolver.acme.dnschallenge=true"
       - "--certificatesresolvers.myresolver.acme.dnschallenge.provider=cloudflare"
       #- "--certificatesresolvers.myresolver.acme.caserver=https://acme-staging-v02.api.letsencrypt.org/directory"
-      - "--certificatesresolvers.myresolver.acme.email=postmaster@example.com"
+      - "--certificatesresolvers.myresolver.acme.email=${CLOUDFLARE_API_EMAIL}"
       - "--certificatesresolvers.myresolver.acme.storage=/letsencrypt/acme.json"
     ports:
       - 80:80
