@@ -29,7 +29,7 @@ services:
       - "traefik.http.routers.whoami.entrypoints=websecure"
       - "traefik.http.routers.whoami.tls.certresolver=myresolver"
   jotihunt:
-    image:  tristandb/jotihunt:production
+    image:  tristandb/jotihunt:latest
     container_name: jotihunt
     restart: always
     ports:
