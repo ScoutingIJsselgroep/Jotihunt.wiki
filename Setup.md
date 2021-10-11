@@ -64,10 +64,10 @@ services:
     networks:
       - jotihunt
     labels:
-      - traefik.backend=phpmyadmin
-      - traefik.frontend.rule=Host:phpmyadmin.scouting-ijsselgroep.nl
-      - traefik.docker.network=proxy
-      - traefik.port=80
+      - "traefik.enable=true"
+      - "traefik.http.routers.whoami.rule=Host(`phpmyadmin.scouting-ijsselgroep.nl`)"
+      - "traefik.http.routers.whoami.entrypoints=websecure"
+      - "traefik.http.routers.whoami.tls.certresolver=myresolver"
   jotihunt:
     image:  tristandb/jotihunt:production
     container_name: jotihunt
@@ -88,10 +88,10 @@ services:
     networks:
       - jotihunt
     labels:
-      - traefik.backend=jotihunt
-      - traefik.frontend.rule=Host:jotihunt.scouting-ijsselgroep.nl
-      - traefik.docker.network=proxy
-      - traefik.port=3000
+      - "traefik.enable=true"
+      - "traefik.http.routers.whoami.rule=Host(`jotihunt.scouting-ijsselgroep.nl`)"
+      - "traefik.http.routers.whoami.entrypoints=websecure"
+      - "traefik.http.routers.whoami.tls.certresolver=myresolver"
   clairvoyance:
     image: tristandb/clairvoyance:latest
     container_name: clairvoyance
@@ -106,6 +106,8 @@ services:
       - KML_FILENAME=${KML_FILENAME}
       - POLLER_INTERVAL_SECONDS=61
       - POLLER_API_KEY=${JOTIHUNT_POLLER_API_KEY}
+    volumes:
+      - ${PWD}/${KML_FILENAME}:/pythonapp/${KML_FILENAME}
     networks:
       - jotihunt
     labels:
@@ -129,29 +131,37 @@ services:
     labels:
       - traefik.enable = false
   traefik:
-    image: traefik:1.7.33-alpine
-    command: --api --docker
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
-      - /var/traefik/traefik.toml:/traefik.toml
-      - /var/traefik/acme.json:/acme.json
+    image: traefik:v2.5
+    restart: always
+    command:
+      - "--log.level=DEBUG"
+      - "--api.insecure=true"
+      - "--providers.docker=true"
+      - "--providers.docker.exposedbydefault=false"
+      - "--entrypoints.web.address=:80"
+      - "--entrypoints.websecure.address=:443"
+      - "--certificatesresolvers.myresolver.acme.dnschallenge=true"
+      - "--certificatesresolvers.myresolver.acme.dnschallenge.provider=cloudflare"
+      #- "--certificatesresolvers.myresolver.acme.caserver=https://acme-staging-v02.api.letsencrypt.org/directory"
+      - "--certificatesresolvers.myresolver.acme.email=postmaster@example.com"
+      - "--certificatesresolvers.myresolver.acme.storage=/letsencrypt/acme.json"
     ports:
       - 80:80
       - 443:443
-      - 8080:8080
-    labels:
-      - traefik.frontend.rule=Host:backend.scouting-ijsselgroep.nl
-      - traefik.port=8080
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - "./letsencrypt:/letsencrypt"
+    container_name: traefik
     environment:
       # Cloudflare Global API Key for Let's Encrypt
-      - CF_API_EMAIL=
-      - CF_API_KEY=
+      - CF_API_EMAIL=${CLOUDFLARE_API_EMAIL}
+      - CF_API_KEY=${CLOUDFLARE_API_KEY}
       - C_COUNTER=1
     networks:
       - jotihunt
 networks:
-  jotihunt:
-    name: jotihunt
+    jotihunt:
+         name: jotihunt
 ```
 
 Create a `.env` file, and fill the parameters:
@@ -165,6 +175,8 @@ GOOGLE_CLIENT_AUTH_TOKEN=${GOOGLE_CLIENT_AUTH_TOKEN}
 KML_FILENAME=${KML_NAME}
 POLLER_INTERVAL_SECONDS=61
 JOTIHUNT_POLLER_API_KEY=${JOTIHUNT_POLLER_API_KEY}
+CLOUDFLARE_API_EMAIL=${CLOUDFLARE_API_EMAIL}
+CLOUDFLARE_API_KEY=${CLOUDFLARE_API_KEY}
 ```
 
 Spin up the database, create a database, and spinup the entire stack.
