@@ -32,6 +32,8 @@ services:
     image:  tristandb/jotihunt:production
     container_name: jotihunt
     restart: always
+    ports:
+      - 3000:3000
     volumes:
       - ${PWD}/${KML_FILENAME}:/reactapp/${KML_FILENAME}
     environment:
