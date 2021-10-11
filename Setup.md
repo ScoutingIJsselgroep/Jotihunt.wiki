@@ -1,3 +1,45 @@
+# Traefik
+
+```sh
+sudo apt-get install -y apache2-utils
+```
+
+Create a file `traefik.toml`:
+
+```toml
+[entryPoints]
+  [entryPoints.web]
+    address = ":80"
+    [entryPoints.web.http.redirections.entryPoint]
+      to = "websecure"
+      scheme = "https"
+  [entryPoints.websecure]
+    address = ":443"
+
+[api]
+  dashboard = true
+[certificatesResolvers.lets-encrypt.acme]
+  email = "tristan@scouting-ijsselgroep.nl"
+  storage = "acme.json"
+  [certificatesResolvers.lets-encrypt.acme.tlsChallenge]
+
+[providers.docker]
+  watch = true
+  network = "web"
+
+```
+
+Create an `acme.json` file:
+```sh
+touch acme.json
+chmod 600 acme.json
+```
+
+
+
+
+# Jotihunt app
+
 Create a file for Docker compose, using the following configuration: 
 ```yaml
 version: "3.7"
