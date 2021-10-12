@@ -151,3 +151,7 @@ mysql -p
 CREATE DATABASE jotihunt;
 docker-compose up -d
 ```
+
+```
+INSERT INTO `ApiTypes` (`id`, `name`) VALUES ('1', 'Opdracht'), ('2', 'Hint'), ('3', 'Nieuws');
+```
