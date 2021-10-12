@@ -12,7 +12,7 @@ services:
     volumes:
       - /var/lib/mysql:/var/lib/mysql
     environment:
-      - MYSQL_ROOT_PASSWORD=random-password
+      - MYSQL_ROOT_PASSWORD=${MYSQL_PASSWORD}
     networks:
       - jotihunt
     labels:
@@ -21,25 +21,22 @@ services:
     image: phpmyadmin/phpmyadmin:latest
     container_name: phpmyadmin
     restart: always
-    ports:
-      - 8080:80
     networks:
       - jotihunt
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.whoami.rule=Host(`phpmyadmin.scouting-ijsselgroep.nl`)"
-      - "traefik.http.routers.whoami.entrypoints=websecure"
-      - "traefik.http.routers.whoami.tls.certresolver=myresolver"
+      - "traefik.http.routers.phpmyadmin.rule=Host(`phpmyadmin.scouting-ijsselgroep.nl`)"
+      - "traefik.http.routers.phpmyadmin.entrypoints=websecure"
+      - "traefik.http.routers.phpmyadmin.tls.certresolver=myresolver"
+      - "traefik.http.services.phpmyadmin-service.loadbalancer.server.port=80"
   jotihunt:
     image:  tristandb/jotihunt:latest
     container_name: jotihunt
     restart: always
-    ports:
-      - 3000:3000
     volumes:
       - ${PWD}/${KML_FILENAME}:/reactapp/maps/${KML_FILENAME}
     environment:
-      - DATABASE_URL=mysql://root:random-password@mysql/jotihunt
+      - DATABASE_URL=mysql://root:${MYSQL_PASSWORD}@mysql/jotihunt
       - RUN_COUNTER=9
       - PORT=3000
       - AUTH0_CLIENT_ID=${AUTH0_CLIENT_ID}
