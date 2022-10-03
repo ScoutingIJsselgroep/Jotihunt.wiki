@@ -5,4 +5,4 @@ ERROR: for jotihunt  UnixHTTPConnectionPool(host='localhost', port=None): Read t
 ERROR: An HTTP request took too long to complete. Retry with --verbose to obtain debug information.
 ```
 
-*Solution*: restart Docker, using `systemctl restart docker`. 
+**Solution**: restart Docker, using `systemctl restart docker`. 
